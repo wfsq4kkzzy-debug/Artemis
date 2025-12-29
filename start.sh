@@ -17,19 +17,37 @@ if ! command -v python3 &> /dev/null; then
     exit 1
 fi
 
-# Zkontroluj virtuální prostředí
+# Zkus vytvořit/aktivovat virtuální prostředí (pokud systém nemá python3-venv, fallback na --user)
+USE_VENV=1
 if [ ! -d "venv" ]; then
     echo "📦 Vytváření virtuálního prostředí..."
-    python3 -m venv venv
+    if ! python3 -m venv venv; then
+        echo "⚠️  Nepodařilo se vytvořit venv (chybí balíček python3-venv). Pokračuji bez venv (pip --user)."
+        USE_VENV=0
+    fi
 fi
 
-# Aktivuj virtuální prostředí
-echo "🔌 Aktivace virtuálního prostředí..."
-source venv/bin/activate
+if [ "$USE_VENV" -eq 1 ]; then
+    echo "🔌 Aktivace virtuálního prostředí..."
+    if [ -f "venv/bin/activate" ]; then
+        # shellcheck disable=SC1091
+        if ! source venv/bin/activate; then
+            echo "⚠️  Nepodařilo se aktivovat venv. Pokračuji bez venv (pip --user)."
+            USE_VENV=0
+        fi
+    else
+        echo "⚠️  Venv je neúplné (chybí venv/bin/activate). Pokračuji bez venv (pip --user)."
+        USE_VENV=0
+    fi
+fi
 
 # Instaluj dependencies
 echo "📚 Instalace závislostí..."
-pip install -q -r requirements.txt || pip install -q --no-binary markupsafe -r requirements.txt
+if [ "$USE_VENV" -eq 1 ]; then
+    pip install -q -r requirements.txt || pip install -q --no-binary markupsafe -r requirements.txt
+else
+    python3 -m pip install --user -q -r requirements.txt || python3 -m pip install --user -q --no-binary markupsafe -r requirements.txt
+fi
 
 # Inicializuj databázi, pokud neexistuje
 if [ ! -f "library_budget.db" ]; then
@@ -44,7 +62,7 @@ python3 init_ai.py
 echo ""
 echo "╔═══════════════════════════════════════════════════════════╗"
 echo "║  Správa rozpočtu Městské knihovny Polička                ║"
-echo "║  http://localhost:5000                                    ║"
+echo "║  http://localhost:5001                                    ║"
 echo "║  Stiskni CTRL+C pro zastavení                             ║"
 echo "╚═══════════════════════════════════════════════════════════╝"
 echo ""
