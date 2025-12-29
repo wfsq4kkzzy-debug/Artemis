@@ -31,25 +31,10 @@ def nl2br_filter(value):
 app.jinja_env.filters['nl2br'] = nl2br_filter
 
 # Import a registrace modulů
-import json
-from datetime import datetime as dt
-
-# #region agent log
-with open('/Users/jendouch/library_budget/.cursor/debug.log', 'a') as f:
-    f.write(json.dumps({"sessionId":"debug-session","runId":"run1","hypothesisId":"A","location":"app.py:24","message":"Before importing blueprints","data":{},"timestamp":int(dt.now().timestamp()*1000)})+'\n')
-# #endregion
 
 try:
     from modules.budget.routes import budget_bp
-    # #region agent log
-    with open('/Users/jendouch/library_budget/.cursor/debug.log', 'a') as f:
-        f.write(json.dumps({"sessionId":"debug-session","runId":"run1","hypothesisId":"A","location":"app.py:29","message":"budget_bp imported","data":{},"timestamp":int(dt.now().timestamp()*1000)})+'\n')
-    # #endregion
 except Exception as e:
-    # #region agent log
-    with open('/Users/jendouch/library_budget/.cursor/debug.log', 'a') as f:
-        f.write(json.dumps({"sessionId":"debug-session","runId":"run1","hypothesisId":"A","location":"app.py:32","message":"budget_bp import failed","data":{"error":str(e)},"timestamp":int(dt.now().timestamp()*1000)})+'\n')
-    # #endregion
     raise
 
 from modules.projects.routes import project_bp
@@ -59,11 +44,6 @@ from modules.services.routes import services_bp
 from modules.docs.routes import docs_bp
 
 # Registrace blueprintů
-# #region agent log
-with open('/Users/jendouch/library_budget/.cursor/debug.log', 'a') as f:
-    f.write(json.dumps({"sessionId":"debug-session","runId":"run1","hypothesisId":"A","location":"app.py:42","message":"Before registering blueprints","data":{},"timestamp":int(dt.now().timestamp()*1000)})+'\n')
-# #endregion
-
 app.register_blueprint(budget_bp)
 app.register_blueprint(project_bp)
 app.register_blueprint(personnel_bp)
@@ -71,19 +51,9 @@ app.register_blueprint(ai_bp)
 app.register_blueprint(services_bp)
 app.register_blueprint(docs_bp)
 
-# #region agent log
-with open('/Users/jendouch/library_budget/.cursor/debug.log', 'a') as f:
-    f.write(json.dumps({"sessionId":"debug-session","runId":"run1","hypothesisId":"A","location":"app.py:50","message":"Main blueprints registered","data":{"blueprints":list(app.blueprints.keys())},"timestamp":int(dt.now().timestamp()*1000)})+'\n')
-# #endregion
-
 # Import a registrace modulu users
 from modules.users.routes import users_bp
 app.register_blueprint(users_bp)
-
-# #region agent log
-with open('/Users/jendouch/library_budget/.cursor/debug.log', 'a') as f:
-    f.write(json.dumps({"sessionId":"debug-session","runId":"run1","hypothesisId":"A","location":"app.py:56","message":"All blueprints registered","data":{"blueprints":list(app.blueprints.keys())},"timestamp":int(dt.now().timestamp()*1000)})+'\n')
-# #endregion
 
 # Kontextové procesory
 @app.context_processor

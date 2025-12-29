@@ -4,7 +4,7 @@ Inicializace AI Asistenta - vytvoření testovacích dat
 """
 
 from app import app, db
-from ai_assistant import Employee, KnowledgeEntry
+from modules.ai.models import Employee, KnowledgeEntry
 
 def init_ai_assistant():
     """Vytvoří testovací data pro AI asistenta"""
@@ -65,7 +65,7 @@ def init_ai_assistant():
             print(f"✓ Vytvořeno {len(knowledge_entries)} záznamů v databázi")
         
         print("✓ Inicializace AI asistenta dokončena!")
-        print("\nMůžeš teď přejít na http://localhost:5000/ai/")
+        print("\nMůžeš teď přejít na http://localhost:5001/ai/")
 
 if __name__ == '__main__':
     init_ai_assistant()
